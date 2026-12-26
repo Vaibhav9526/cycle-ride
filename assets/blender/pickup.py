@@ -1,0 +1,25 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__)); from common import *
+pt = paint('#e8e6df', .35); FW, RW, R = 1.25, -1.05, .28; w = .72
+sec = lambda f, w_, z1, bow=0, z0=.36, wt=None: rsec(f, w_, z0, z1, .09, wt or w_ * .92, .035, bow, rt=.10)
+N = [sec(1.88, .54, .84, 0, .46), sec(1.88, .66, .98, .04, .40), sec(1.84, w, 1.08, .05), sec(1.70, w, 1.18), sec(1.62, w, 1.28), sec(1.38, w, 1.66, wt=.63), sec(1.28, w, 1.77, wt=.62), sec(.95, w, 1.80, wt=.62), sec(.62, w, 1.80, wt=.62), sec(.54, w, 1.76, wt=.62), sec(.54, .6, 1.6, wt=.5)]
+B = Body(N, pt, 140, 80); O = B.O; B.hollow(.035, prism([(1.60, .52), (1.60, 1.10), (1.32, 1.76), (.58, 1.76), (.58, .52)], 'side', -.69, .69))
+B.window(rounded([(1.50, 1.14), (1.255, 1.63), (.70, 1.64), (.70, 1.12)], .05), 'side', .3, 1); B.window(rounded([(-.60, 1.19), (.60, 1.19), (.545, 1.69), (-.545, 1.69)], .06), 'front', 1.1, 2.1); B.window(rect(-.45, 1.2, .45, 1.60, .05), 'front', .7, .4)
+B.cut(cyl((-1, FW, R), (1, FW, R), .335, rubb, 64)); B.loop(rounded([(1.60, 1.08), (1.34, 1.69), (.655, 1.70), (.655, .42), (.90, .42), (1.0, .62), (1.40, .68)], .04), 'side', .4, 1)
+g = rect(-.34, .74, .34, .88, .03); B.pocket(g, 'front', 1.6, 2.1, .05); B.louvres(-.33, .33, .745, .875, 4, 1.86, blk); O.append(text('ACE', .06, (0, 1.888, .95), chrome, 'front'))
+for s in (1, -1):
+    h = [(s * x, z) for x, z in rect(.40, .73, .64, .90, .05)]; B.pocket(h, 'front', 1.5, 2.1, .07, mat('housing', '#5b5e62', .25, .8)); O += lamp((s * .50, 1.84, .815), .062); O.append(lathe([(0, 0), (.028, .002), (.02, .02), (0, .025)], (s * .605, 1.80, .815), (0, 1, 0), amber, 20)); O.append(panel(B.ref, offset(h, -.004), 'front', 1.5, 2.1, mat('lens', '#cfd8dc', .03, glass=True), .001, .004)); O += mirror_arm(s, (s * .70, 1.42, 1.22), (s * .86, 1.44, 1.36), .12, .19); O.append(tube([(s * .715, .82, 1.02), (s * .748, .80, 1.022), (s * .748, .72, 1.022), (s * .715, .70, 1.02)], .010, blk, 10)); O.append(lathe([(.33, 0), (.33, .3), (.05, .3), (.05, .29), (.322, .29), (.322, 0)], (s * .70, FW, R), (-s, 0, 0), under, 40))
+O.append(box(0, 1.90, .46, 1.40, .11, .20, blk, .035, 5)); O += plate((0, 1.96, .46), 'CG 04 NT 3390'); [O.append(tube([(x, 1.665, 1.19), (x - .38, 1.60, 1.30)], .006, blk, 8, 0)) for x in (.45, -.05)]
+# cargo tray: chassis rails, planked floor, ribbed drop sides, hinges
+col = mat('tray', '#d9d6cc', .5); z0 = .66; O.append(box(0, -.75, z0, 1.52, 2.42, .05, mat('plank', '#7b5a3c', .85, layer='bark'), .008)); [O.append(box(s * .33, -.55, .50, .07, 2.9, .12, under, .01)) for s in (1, -1)]; [O.append(box(0, f, .60, 1.46, .06, .07, under, .01)) for f in np.arange(.3, -1.9, -.42)]
+for s in (1, -1):
+    O.append(box(s * .755, -.75, z0 + .21, .035, 2.42, .36, col, .008)); [O.append(box(s * .778, f, z0 + .21, .025, .05, .36, col, .008)) for f in np.arange(.40, -2.0, -.29)]; O.append(box(s * .765, -.75, z0 + .40, .06, 2.44, .03, col, .01)); [O.append(cyl((s * .80, f - .05, z0 + .01), (s * .80, f + .05, z0 + .01), .013, steel, 12)) for f in (.2, -.75, -1.7)]
+O.append(box(0, -1.96, z0 + .21, 1.52, .035, .36, col, .008)); O.append(box(0, .455, z0 + .30, 1.52, .035, .56, col, .008)); [O.append(box(x, .47, z0 + .62, .035, .035, .5, steel, .008)) for x in (-.72, -.36, 0, .36, .72)]; O.append(box(0, .47, z0 + .87, 1.52, .04, .04, steel, .01)); O.append(text('CG 04 NT 3390', .11, (0, -1.982, z0 + .22), mat('ink', '#0a0a0a', .6), 'front', True, .001))
+for s in (1, -1): [O.append(box(s * .60 - i * s * .115, -1.98, .52, .10, .035, .08, m, .01, 3)) for i, m in enumerate((red, amber, clear))]; O.append(cut(cyl((s * .56, RW, R), (s * .80, RW, R), .34, blk, 48), join([cyl((s * .4, RW, R), (s, RW, R), .325, blk, 48), box(s * .7, RW, -.1, .6, .9, .52, blk, 0)], 'k')))
+# load: gunny sacks and vegetable crates
+sk = mat('sack', '#a58a5e', .95, layer='stubble'); import random; random.seed(3)
+for (x, f, z) in ((-.38, .12, .78), (.32, .08, .78), (-.36, -.52, .78), (.34, -.5, .78), (0, -.2, 1.0), (-.05, .15, 1.02)): O.append(box(x, f, z + .02, .60, .48, .24, sk, .105, 6, rot=(random.uniform(-.1, .1), random.uniform(-.1, .1), random.uniform(-.3, .3))))
+for (x, f, c) in ((-.38, -1.10, '#b3351f'), (.02, -1.12, '#d98b1c'), (.42, -1.08, '#4d7a26'), (-.36, -1.58, '#4d7a26'), (.04, -1.56, '#b3351f')):
+    cr = mat('crate', '#2d5ea8', .5); [O.append(box(x + a, f + b, .80, l, d, .20, cr, .006)) for a, b, l, d in ((-.18, 0, .015, .42), (.18, 0, .015, .42), (0, -.20, .36, .015), (0, .20, .36, .015))]; [O.append(lathe([(0, -.036), (.025, -.028), (.038, 0), (.027, .026), (0, .032)], (x - .13 + .065 * (i % 5) + random.uniform(-.01, .01), f - .15 + .075 * (i // 5), .875 + random.uniform(-.01, .02)), (0, 0, 1), mat('veg' + c, c, .45), 12)) for i in range(25)]
+O.append(box(0, 1.42, 1.00, 1.24, .26, .2, dash, .05, 4)); O += chair(.33, .86, .72, .46, back=.5) + chair(-.33, .86, .72, .46, back=.5) + steering((-.33, 1.20, 1.10), .17)
+WH = [wheel((s * .62, f, R), R, .155, s, mat('rimb', '#8d8478', .6, .5), 'steel', 48, 5) for f in (FW, RW) for s in (1, -1)]
+B.finish('pickup', WH, dict(L=3.85, W=1.55, H=1.84, wheels=[[.62 * s, R, f, R] for f in (FW, RW) for s in (1, -1)]))

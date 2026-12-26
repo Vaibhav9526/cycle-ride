@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+__pycache__
+*.log
+assets/.venv
+# large or regenerable: test renders, source images, .blend files (assets/blender/make.sh rebuilds them)
+renders
+assets/raw
+assets/blender/out

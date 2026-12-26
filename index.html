@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Shaam Ki Sawari · शाम की सवारी</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1b0a12;color:#fff3e2;font:500 15px/1.45 "Avenir Next","Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:2px solid #ffd08a;outline-offset:2px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(28,6,14,.78),rgba(28,6,14,.28) 55%,transparent),linear-gradient(0deg,rgba(28,6,14,.7),transparent 60%);transition:opacity .7s;overflow:auto}
+#menu.off,#hud.off,.off{opacity:0!important;pointer-events:none!important}
+h1{font-size:clamp(40px,7.5vw,92px);line-height:1.12;margin:0;font-weight:700;letter-spacing:-.01em}h1 small{display:block;font-size:.3em;font-weight:500;letter-spacing:.02em;opacity:.85;margin-top:.3em}
+#sub{max-width:46ch;margin:14px 0 22px;opacity:.88}
+#go{align-self:flex-start;background:#ffb347;color:#2b0d10;font-weight:700;font-size:18px;padding:14px 30px;border-radius:999px;min-width:190px}#go:disabled{background:rgba(255,255,255,.16);color:#fff3e2;cursor:default}#go:not(:disabled):hover{background:#ffc56e}
+#bar{height:3px;width:min(320px,70vw);background:rgba(255,255,255,.2);margin-top:14px;border-radius:2px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffb347;transition:width .3s}
+#zones{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;max-width:900px}#zones button{padding:8px 14px;border-radius:10px;background:rgba(255,240,220,.13);text-align:left;font-size:14px}#zones button:hover,#zones button.on{background:rgba(255,179,71,.38)}#zones span{display:block;font-size:12px;opacity:.75}
+#keys{margin:20px 0 0;font-size:13px;opacity:.85;max-width:90ch}#keys b{font-weight:600;background:rgba(255,255,255,.15);padding:1px 7px;border-radius:5px;margin-right:3px}#cr{font-size:12px;opacity:.65;margin:12px 0 0}#cr a{color:inherit}
+#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .5s;text-shadow:0 1px 6px rgba(20,0,8,.55)}
+#spd{position:absolute;left:28px;bottom:24px;font-variant-numeric:tabular-nums}#spd b{font-size:58px;line-height:1;font-weight:600}#spd u{text-decoration:none;opacity:.8;margin-left:6px}#spd p{margin:4px 0 0;font-size:14px;opacity:.88}
+#map{position:absolute;right:24px;bottom:24px;width:168px;height:168px;border-radius:50%;background:rgba(30,8,16,.5)}
+#zn{position:absolute;left:0;right:0;top:15%;text-align:center;opacity:0;transition:opacity 1.2s}#zn b{display:block;font-size:clamp(30px,5vw,56px);font-weight:600;line-height:1.35}#zn i{font-style:normal;opacity:.9}#zn em{font-style:normal;font-size:13px;opacity:.7;display:block;margin-top:3px}
+#msg{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(30,8,16,.62);padding:9px 18px;border-radius:12px;opacity:0;transition:opacity .35s;text-align:center;max-width:80vw}
+#st{position:absolute;left:28px;top:22px;font-size:13px;opacity:.85}#pz{position:absolute;right:20px;top:16px;pointer-events:auto;padding:10px 16px;border-radius:10px;background:rgba(30,8,16,.45);font-size:14px}
+#touch{display:none}@media(pointer:coarse){#touch{display:block}#keys{display:none}#map{width:110px;height:110px;top:66px;bottom:auto;right:18px}#spd{bottom:auto;top:44px;left:20px}#spd b{font-size:40px}#st{display:none}}
+#touch button{position:absolute;pointer-events:auto;width:74px;height:74px;border-radius:50%;background:rgba(255,235,210,.2);font-size:14px;touch-action:none}
+#fade{position:fixed;inset:0;background:#1b0a12;pointer-events:none;opacity:0;transition:opacity .35s}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style></head><body><canvas id="c" tabindex="0"></canvas>
+<div id="hud" class="off"><div id="st"></div><button id="pz">Pause</button><div id="zn"><b></b><i></i><em></em></div><div id="msg"></div><div id="spd"><b>0</b><u>km/h</u><p></p></div><canvas id="map" width="336" height="336"></canvas>
+<div id="touch"><button data-k="KeyA" style="left:20px;bottom:30px">Left</button><button data-k="KeyD" style="left:106px;bottom:30px">Right</button><button data-k="KeyW" style="right:20px;bottom:30px">Pedal</button><button data-k="KeyS" style="right:106px;bottom:30px">Brake</button><button data-k="Space" style="right:20px;bottom:116px">Bell</button><button data-k="KeyR" style="right:106px;bottom:116px">Auto</button></div></div>
+<div id="fade"></div>
+<div id="menu"><h1>शाम की सवारी<small>Shaam Ki Sawari, a slow sunset ride in Chhattisgarh</small></h1>
+<p id="sub">Raipura Chowk to Amleshwar, over the Kharun, and then on past villages, a dirt trail and an empty road into the hills. No timer, no score.</p>
+<button id="go" disabled>Loading</button><div id="bar"><i></i></div><div id="zones"></div>
+<p id="keys"><b>W A S D</b>or arrows to ride &nbsp; <b>Shift</b>pedal hard &nbsp; <b>Space</b>bell &nbsp; <b>R</b>auto-ride &nbsp; <b>C</b>camera &nbsp; <b>T</b>time of day &nbsp; <b>E</b>stop for chai &nbsp; <b>G</b>graphics &nbsp; <b>M</b>sound &nbsp; <b>Esc</b>pause &nbsp; Drag to look around</p>
+<p id="cr">Roads, river and bridge from Raipura Chowk to Amleshwar use real map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Buildings are invented, and so is everything after the paddy fields.</p></div>
+<script type="module" src="/src/main.js"></script></body></html>
